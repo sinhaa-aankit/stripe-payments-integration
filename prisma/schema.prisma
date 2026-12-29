@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderKind {
+  ONE_TIME
+  SUBSCRIPTION
+}
+
+/// See src/domain/orderMachine.ts for the allowed transitions.
+enum OrderStatus {
+  PENDING
+  PAID
+  PAST_DUE
+  PARTIALLY_REFUNDED
+  REFUNDED
+  CANCELED
+}
+
+enum EventStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+model Order {
+  id                String      @id @default(uuid()) @db.Uuid
+  kind              OrderKind
+  status            OrderStatus @default(PENDING)
+  productId         String
+  /// Minor units (cents). Always taken from the server-side catalog, never from the client.
+  amount            Int
+  currency          String
+  customerEmail     String?
+  checkoutSessionId String?     @unique
+  paymentIntentId   String?     @unique
+  subscriptionId    String?     @unique
+  customerId        String?
+  amountRefunded    Int         @default(0)
+  /// `created` time of the newest Stripe event applied, used to drop stale out-of-order events.
+  lastEventAt       DateTime?
+  paidAt            DateTime?
+  canceledAt        DateTime?
+  refundedAt        DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  transitions OrderTransition[]
+  refunds     Refund[]
+  events      WebhookEvent[]
+
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+model OrderTransition {
+  id            BigInt      @id @default(autoincrement())
+  orderId       String      @db.Uuid
+  order         Order       @relation(fields: [orderId], references: [id])
+  fromStatus    OrderStatus
+  toStatus      OrderStatus
+  reason        String
+  stripeEventId String?
+  createdAt     DateTime    @default(now())
+
+  @@index([orderId, id])
+  @@map("order_transitions")
+}
+
+model Refund {
+  id             String   @id @default(uuid()) @db.Uuid
+  orderId        String   @db.Uuid
+  order          Order    @relation(fields: [orderId], references: [id])
+  /// The caller's Idempotency-Key; the same key never creates a second refund.
+  requestKey     String   @unique
+  amount         Int
+  stripeRefundId String?  @unique
+  status         String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([orderId])
+  @@map("refunds")
+}
+
+/// Every webhook delivery we accepted, keyed by Stripe's event id. A row in a final state
+/// (PROCESSED or IGNORED) is what makes redeliveries no-ops.
+model WebhookEvent {
+  id              String      @id
+  type            String
+  status          EventStatus @default(RECEIVED)
+  stripeCreatedAt DateTime
+  livemode        Boolean
+  apiVersion      String?
+  payload         Json
+  orderId         String?     @db.Uuid
+  order           Order?      @relation(fields: [orderId], references: [id])
+  attempts        Int         @default(0)
+  deliveries      Int         @default(1)
+  note            String?
+  receivedAt      DateTime    @default(now())
+  processedAt     DateTime?
+
+  @@index([receivedAt])
+  @@index([orderId])
+  @@map("webhook_events")
+}

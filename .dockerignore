@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+demo-output
+.git
+.github
+.env
+.env.*
+test
+docs
+*.md
