@@ -99,11 +99,23 @@ export function decide(order: OrderSnapshot, fact: OrderFact, eventAt: Date): De
       if (!fact.paid) {
         return withPatch(order, [], links, 'checkout completed, payment still processing');
       }
-      return moveTo(order, 'PAID', links, eventAt, 'checkout completed and paid');
+      return moveTo(
+        order,
+        'PAID',
+        withEventTime(order, links, eventAt),
+        eventAt,
+        'checkout completed and paid',
+      );
     }
     case 'checkout_async_succeeded': {
       const links = newLinks(order, { paymentIntentId: fact.paymentIntentId });
-      return moveTo(order, 'PAID', links, eventAt, 'delayed payment succeeded');
+      return moveTo(
+        order,
+        'PAID',
+        withEventTime(order, links, eventAt),
+        eventAt,
+        'delayed payment succeeded',
+      );
     }
     case 'checkout_async_failed':
     case 'checkout_expired': {
@@ -178,6 +190,16 @@ function subscriptionTarget(
           return null; // incomplete, paused: nothing to record
       }
   }
+}
+
+/**
+ * Subscriptions compare event times to drop stale PAID ⇄ PAST_DUE events, so every event that
+ * sets their status must advance lastEventAt, including the checkout that first marks them PAID.
+ */
+function withEventTime(order: OrderSnapshot, patch: OrderPatch, eventAt: Date): OrderPatch {
+  if (order.kind !== 'SUBSCRIPTION') return patch;
+  if (order.lastEventAt && order.lastEventAt >= eventAt) return patch;
+  return { ...patch, lastEventAt: eventAt };
 }
 
 function ignore(reason: string): Decision {

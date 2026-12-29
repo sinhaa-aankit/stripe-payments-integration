@@ -151,6 +151,37 @@ describe('refund', () => {
       if (r.status === 'rejected') expect(r.reason).toMatchObject({ code: 'refund_in_progress' });
   });
 
+  it('does not let two refunds with different keys spend the same balance', async () => {
+    const { orders, gateway } = service();
+    const order = await paidOrder();
+    const results = await Promise.allSettled([
+      orders.refund(order.id, 3000, 'key-race-0001'),
+      orders.refund(order.id, 3000, 'key-race-0002'),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+    expect(rejected.reason).toMatchObject({ status: 400, code: 'invalid_amount' });
+    expect(gateway.createRefund).toHaveBeenCalledTimes(1);
+    // The rest is still refundable, before the webhook has updated amountRefunded.
+    await expect(orders.refund(order.id, undefined, 'key-race-0003')).resolves.toMatchObject({
+      amount: 1900,
+    });
+    await rejectsWith(orders.refund(order.id, undefined, 'key-race-0004'), 409, 'not_refundable');
+  });
+
+  it('releases the amount when Stripe rejects a refund', async () => {
+    const { orders, gateway } = service();
+    const order = await paidOrder();
+    gateway.createRefund.mockRejectedValueOnce(
+      Object.assign(new Error('Refund exceeds charge'), { statusCode: 400 }),
+    );
+    await rejectsWith(orders.refund(order.id, 4900, 'key-rej-0001'), 422, 'refund_rejected');
+    expect((await prisma.refund.findFirstOrThrow()).status).toBe('failed');
+    await expect(orders.refund(order.id, 4900, 'key-rej-0002')).resolves.toMatchObject({
+      amount: 4900,
+    });
+  });
+
   it('keeps the request retryable when Stripe fails', async () => {
     const { orders, gateway } = service();
     const order = await paidOrder();

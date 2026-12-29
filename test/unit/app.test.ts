@@ -202,6 +202,17 @@ describe('public API', () => {
     expect(orders.startCheckout).toHaveBeenCalledWith('starter-kit', 'a@b.co');
   });
 
+  it('rate limits checkouts per client', async () => {
+    const { app, orders } = setup({ checkoutRateLimit: 3 });
+    for (let i = 0; i < 3; i++) {
+      await request(app).post('/api/checkout').send({ productId: 'starter-kit' }).expect(201);
+    }
+    const limited = await request(app).post('/api/checkout').send({ productId: 'starter-kit' });
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0);
+    expect(orders.startCheckout).toHaveBeenCalledTimes(3);
+  });
+
   it('maps service errors to their HTTP status', async () => {
     const { app, orders } = setup();
     orders.startCheckout.mockRejectedValueOnce(new HttpError(400, 'unknown_product'));

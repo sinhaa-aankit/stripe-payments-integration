@@ -5,6 +5,7 @@ import { HttpError, type OrderApi } from '../services/orders';
 import { WebhookSignatureError, type PaymentsGateway } from '../stripe/gateway';
 import { RetryLaterError, type WebhookHandler } from '../webhooks/processor';
 import { basicAuth, sameOriginJson } from './adminAuth';
+import { rateLimit } from './rateLimit';
 
 export interface AppDeps {
   orders: OrderApi;
@@ -14,6 +15,8 @@ export interface AppDeps {
   publicUrl: string;
   admin: { user: string; password: string };
   health: () => Promise<boolean>;
+  /** Checkouts per client IP per minute (default 10). */
+  checkoutRateLimit?: number;
 }
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -100,8 +103,10 @@ export function createApp(deps: AppDeps): express.Express {
     res.json({ products: orders.products() });
   });
 
+  // Each checkout creates an order and a Stripe session, so it is rate limited per client.
   app.post(
     '/api/checkout',
+    rateLimit({ windowMs: 60_000, max: deps.checkoutRateLimit ?? 10 }),
     asyncRoute(async (req, res) => {
       const body = (req.body ?? {}) as { productId?: unknown; email?: unknown };
       const result = await orders.startCheckout(body.productId, body.email);

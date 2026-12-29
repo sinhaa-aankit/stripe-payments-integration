@@ -121,7 +121,11 @@ describe('out-of-order delivery', () => {
         created: nowSec() - 5,
       }),
     );
-    expect(late.result).toBe('ignored');
+    // It still fills in the customer details, but cannot move the order back to PAID.
+    expect(late.note).toContain('kept REFUNDED');
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'REFUNDED',
+    );
     expect(await transitionChain(order.id)).toEqual(['PAID', 'REFUNDED']);
   });
 

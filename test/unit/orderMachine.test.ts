@@ -238,6 +238,24 @@ describe('refunds', () => {
 });
 
 describe('subscriptions', () => {
+  it('treats a failed first attempt inside Checkout as stale once checkout completed', () => {
+    // A declined card, then a successful one: invoice.payment_failed (t=5) can be delivered
+    // after checkout.session.completed (t=10). It must not mark the new subscription PAST_DUE.
+    const pending = order({ kind: 'SUBSCRIPTION', amount: 1900 });
+    const done = decide(pending, completed({ amountTotal: 1900, subscriptionId: 'sub_1' }), at(10));
+    expect(done).toMatchObject({ path: ['PAID'], patch: { lastEventAt: at(10) } });
+
+    const paid = order({ kind: 'SUBSCRIPTION', amount: 1900, status: 'PAID', lastEventAt: at(10) });
+    const late = decide(paid, { kind: 'invoice_payment_failed', ref: {} }, at(5));
+    expect(late.action).toBe('ignore');
+    expect(late.reason).toMatch(/^stale/);
+  });
+
+  it('does not record event times for one-time orders', () => {
+    const d = decide(order(), completed(), at(10));
+    expect(d.action === 'apply' && d.patch.lastEventAt).toBeFalsy();
+  });
+
   const sub = (overrides: Partial<OrderSnapshot> = {}) =>
     order({ kind: 'SUBSCRIPTION', amount: 1900, subscriptionId: 'sub_1', ...overrides });
 
