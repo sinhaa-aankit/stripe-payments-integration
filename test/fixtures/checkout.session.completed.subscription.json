@@ -1,0 +1,53 @@
+{
+  "id": "evt_1SfixtureEvt0001",
+  "object": "event",
+  "api_version": "2026-12-16.endive",
+  "created": 1798012800,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": { "id": null, "idempotency_key": null },
+  "type": "checkout.session.completed",
+  "data": {
+    "object": {
+      "id": "cs_test_a1fixtureSession0001",
+      "object": "checkout.session",
+      "amount_subtotal": 1900,
+      "amount_total": 1900,
+      "cancel_url": "http://localhost:3000/?canceled=1",
+      "client_reference_id": "3f1c9a7e-2b4d-4e8a-9c3b-6d5e4f3a2b1c",
+      "created": 1798012700,
+      "currency": "usd",
+      "customer": "cus_TfixtureCus0001",
+      "customer_details": {
+        "address": {
+          "city": null,
+          "country": "US",
+          "line1": null,
+          "line2": null,
+          "postal_code": "10001",
+          "state": null
+        },
+        "email": "jane@example.com",
+        "name": "Jane Doe",
+        "phone": null,
+        "tax_exempt": "none",
+        "tax_ids": []
+      },
+      "customer_email": null,
+      "expires_at": 1798099100,
+      "invoice": "in_1SfixtureInv0001",
+      "livemode": false,
+      "metadata": { "orderId": "3f1c9a7e-2b4d-4e8a-9c3b-6d5e4f3a2b1c" },
+      "mode": "subscription",
+      "payment_intent": null,
+      "payment_method_types": ["card"],
+      "payment_status": "paid",
+      "status": "complete",
+      "subscription": "sub_1SfixtureSub0001",
+      "success_url": "http://localhost:3000/success.html?session_id={CHECKOUT_SESSION_ID}",
+      "total_details": { "amount_discount": 0, "amount_shipping": 0, "amount_tax": 0 },
+      "ui_mode": "hosted",
+      "url": null
+    }
+  }
+}

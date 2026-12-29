@@ -1,0 +1,35 @@
+{
+  "id": "evt_1SfixtureEvt0003",
+  "object": "event",
+  "api_version": "2026-12-16.endive",
+  "created": 1800691200,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": { "id": null, "idempotency_key": null },
+  "type": "invoice.payment_failed",
+  "data": {
+    "object": {
+      "id": "in_1SfixtureInv0002",
+      "object": "invoice",
+      "amount_due": 1900,
+      "amount_paid": 0,
+      "amount_remaining": 1900,
+      "attempt_count": 1,
+      "billing_reason": "subscription_cycle",
+      "collection_method": "charge_automatically",
+      "currency": "usd",
+      "customer": "cus_TfixtureCus0001",
+      "livemode": false,
+      "parent": {
+        "quote_details": null,
+        "subscription_details": {
+          "metadata": { "orderId": "3f1c9a7e-2b4d-4e8a-9c3b-6d5e4f3a2b1c" },
+          "subscription": "sub_1SfixtureSub0001"
+        },
+        "type": "subscription_details"
+      },
+      "status": "open",
+      "total": 1900
+    }
+  }
+}

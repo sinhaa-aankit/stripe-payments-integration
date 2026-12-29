@@ -1,0 +1,48 @@
+{
+  "id": "evt_3SfixtureEvt0002",
+  "object": "event",
+  "api_version": "2026-12-16.endive",
+  "created": 1798013400,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": "req_fixtureReq0002",
+    "idempotency_key": "refund-7b4c2a9e-3d1f-4a6b-8c5d-9e0f1a2b3c4d"
+  },
+  "type": "charge.refunded",
+  "data": {
+    "object": {
+      "id": "ch_3SfixtureCh0001",
+      "object": "charge",
+      "amount": 4900,
+      "amount_captured": 4900,
+      "amount_refunded": 1000,
+      "balance_transaction": "txn_3SfixtureTxn0001",
+      "captured": true,
+      "created": 1798012750,
+      "currency": "usd",
+      "customer": null,
+      "description": null,
+      "livemode": false,
+      "metadata": {},
+      "paid": true,
+      "payment_intent": "pi_3SfixturePi0001",
+      "payment_method": "pm_1SfixturePm0001",
+      "payment_method_details": {
+        "card": {
+          "brand": "visa",
+          "country": "US",
+          "exp_month": 12,
+          "exp_year": 2030,
+          "funding": "credit",
+          "last4": "4242"
+        },
+        "type": "card"
+      },
+      "receipt_url": null,
+      "refunded": false,
+      "status": "succeeded"
+    },
+    "previous_attributes": { "amount_refunded": 0 }
+  }
+}
