@@ -1,0 +1,30 @@
+# CI demo only: points the app at scripts/fake-stripe.mjs instead of api.stripe.com.
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build --wait
+services:
+  fake-stripe:
+    image: node:20-alpine
+    working_dir: /srv
+    command: ['node', 'fake-stripe.mjs']
+    volumes:
+      - ./scripts/fake-stripe.mjs:/srv/fake-stripe.mjs:ro
+    environment:
+      PORT: 12111
+      FAKE_PUBLIC_URL: http://localhost:12111
+      WEBHOOK_URL: http://app:3000/webhooks/stripe
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+    ports:
+      - '127.0.0.1:12111:12111'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:12111/__control/stats >/dev/null']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  app:
+    depends_on:
+      fake-stripe:
+        condition: service_healthy
+    environment:
+      STRIPE_API_HOST: fake-stripe
+      STRIPE_API_PORT: 12111
+      STRIPE_API_PROTOCOL: http
