@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Payments admin</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/admin/admin.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <span class="brand">Payments admin</span>
+      <span class="badge-test">Stripe test mode</span>
+    </header>
+    <main class="wide">
+      <div id="notice" class="notice" hidden></div>
+
+      <div class="stats" id="stats"></div>
+
+      <h2>Orders</h2>
+      <div class="toolbar">
+        <label for="status-filter" class="muted">Status</label>
+        <select id="status-filter">
+          <option value="">All</option>
+          <option>PENDING</option>
+          <option>PAID</option>
+          <option>PAST_DUE</option>
+          <option>PARTIALLY_REFUNDED</option>
+          <option>REFUNDED</option>
+          <option>CANCELED</option>
+        </select>
+        <button class="secondary small" id="refresh">Refresh</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Created</th>
+            <th>Order</th>
+            <th>Product</th>
+            <th>Amount</th>
+            <th>Refunded</th>
+            <th>Status</th>
+            <th>Customer</th>
+            <th>Events</th>
+          </tr>
+        </thead>
+        <tbody id="orders"></tbody>
+      </table>
+
+      <section class="detail card" id="detail" hidden></section>
+
+      <h2>Webhook events</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Received</th>
+            <th>Event</th>
+            <th>Type</th>
+            <th>Result</th>
+            <th>Deliveries</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="events"></tbody>
+      </table>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo Store · Stripe Checkout</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <span class="brand">Demo Store</span>
+      <span class="badge-test">Stripe test mode</span>
+    </header>
+    <main>
+      <h1>Pick a plan</h1>
+      <p class="lead">
+        Payments run on Stripe Checkout in test mode. Use card
+        <code>4242 4242 4242 4242</code>, any future expiry date and any CVC.
+      </p>
+
+      <div id="notice" class="notice" hidden></div>
+
+      <p>
+        <label for="email">Email for the receipt (optional)</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com" />
+      </p>
+
+      <div id="products" class="grid"></div>
+    </main>
+    <footer>Prices are set on the server. The browser only sends a product id.</footer>
+  </body>
+</html>
